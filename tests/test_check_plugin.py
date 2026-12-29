@@ -68,12 +68,17 @@ def test_claude_listing_needs_a_name_and_icon(repo: Path, key: str) -> None:
         "https://mcpscore.dev:abc",
         "https://mcpscore.dev:99999",
         "https://user@mcpscore.dev",
+        "https://-mcpscore.dev/docs",
+        "https://docs.astral.sh/uv/",
+        "https://mcpscore.dev.example.com/docs",
+        "https://github.com/mcp-box/mcpscore-plugin",
         "https://mcpscore.dev/a b",
     ],
 )
-def test_claude_listing_links_must_be_https(repo: Path, key: str, value: str | None) -> None:
+def test_claude_listing_links_must_be_ours(repo: Path, key: str, value: str | None) -> None:
     edit_json(repo / PLUGIN / ".claude-plugin/plugin.json", **{key: value})
-    assert f".claude-plugin/plugin.json {key!r} must be a plain https:// link" in check_repo(repo)
+    expected = f".claude-plugin/plugin.json {key!r} must link to a page on mcpscore.dev"
+    assert any(error.startswith(expected) for error in check_repo(repo))
 
 
 def test_claude_listing_icon_must_exist(repo: Path) -> None:

@@ -29,8 +29,8 @@ AGENT_MANIFEST_DIRS = (".claude-plugin", ".codex-plugin", ".cursor-plugin")
 SHARED_MANIFEST_KEYS = ("name", "version", "description", "license", "repository", "homepage")
 # Claude's plugin directory guesses a missing link from the README, sometimes wrongly.
 CLAUDE_LISTING_URLS = ("documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl")
-# A plain public link: no port, credentials or whitespace.
-LISTING_URL = re.compile(r"https://[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?")
+# Listing links go to our own pages: the site, the docs or this repository.
+LISTING_URL = re.compile(r"https://(mcpscore\.dev|docs\.mcpscore\.dev|github\.com/mcp-box/mcpscore-plugin)/\S+")
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SKILL_DESCRIPTION_MAX = 1024
@@ -137,7 +137,8 @@ def check_claude_listing(manifest: dict[str, Any] | None) -> list[str]:
         return []
     errors = [f".claude-plugin/plugin.json has no {key!r}" for key in ("displayName", "icon") if not manifest.get(key)]
     errors.extend(
-        f".claude-plugin/plugin.json {key!r} must be a plain https:// link"
+        f".claude-plugin/plugin.json {key!r} must link to a page on mcpscore.dev, "
+        "docs.mcpscore.dev or the plugin's repository"
         for key in CLAUDE_LISTING_URLS
         if not LISTING_URL.fullmatch(str(manifest.get(key, "")))
     )
