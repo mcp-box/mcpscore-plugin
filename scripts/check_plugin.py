@@ -17,7 +17,6 @@ import struct
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-from urllib.parse import urlsplit
 
 import yaml
 
@@ -30,6 +29,8 @@ AGENT_MANIFEST_DIRS = (".claude-plugin", ".codex-plugin", ".cursor-plugin")
 SHARED_MANIFEST_KEYS = ("name", "version", "description", "license", "repository", "homepage")
 # Claude's plugin directory guesses a missing link from the README, sometimes wrongly.
 CLAUDE_LISTING_URLS = ("documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl")
+# A plain public link: no port, credentials or whitespace.
+LISTING_URL = re.compile(r"https://[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?")
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SKILL_DESCRIPTION_MAX = 1024
@@ -130,25 +131,15 @@ def check_manifests(root: Path) -> list[str]:
     return errors
 
 
-def is_https_url(value: object) -> bool:
-    if not isinstance(value, str) or any(char.isspace() for char in value):
-        return False
-    try:
-        parts = urlsplit(value)
-    except ValueError:
-        return False
-    return parts.scheme == "https" and bool(parts.hostname)
-
-
 def check_claude_listing(manifest: dict[str, Any] | None) -> list[str]:
     """The fields Claude's plugin directory shows on the listing page."""
     if manifest is None:
         return []
     errors = [f".claude-plugin/plugin.json has no {key!r}" for key in ("displayName", "icon") if not manifest.get(key)]
     errors.extend(
-        f".claude-plugin/plugin.json {key!r} must be an https:// URL"
+        f".claude-plugin/plugin.json {key!r} must be a plain https:// link"
         for key in CLAUDE_LISTING_URLS
-        if not is_https_url(manifest.get(key))
+        if not LISTING_URL.fullmatch(str(manifest.get(key, "")))
     )
     return errors
 

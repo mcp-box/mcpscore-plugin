@@ -56,10 +56,24 @@ def test_claude_listing_needs_a_name_and_icon(repo: Path, key: str) -> None:
 
 
 @pytest.mark.parametrize("key", ["documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"])
-@pytest.mark.parametrize("value", ["", None, "http://mcpscore.dev", "https://", "https:// bad host", "https://[bad"])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "",
+        None,
+        "http://mcpscore.dev",
+        "https://",
+        "https:// bad host",
+        "https://[bad",
+        "https://mcpscore.dev:abc",
+        "https://mcpscore.dev:99999",
+        "https://user@mcpscore.dev",
+        "https://mcpscore.dev/a b",
+    ],
+)
 def test_claude_listing_links_must_be_https(repo: Path, key: str, value: str | None) -> None:
     edit_json(repo / PLUGIN / ".claude-plugin/plugin.json", **{key: value})
-    assert f".claude-plugin/plugin.json {key!r} must be an https:// URL" in check_repo(repo)
+    assert f".claude-plugin/plugin.json {key!r} must be a plain https:// link" in check_repo(repo)
 
 
 def test_claude_listing_icon_must_exist(repo: Path) -> None:
