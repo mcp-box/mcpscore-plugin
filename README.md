@@ -61,6 +61,18 @@ writes a credential into a file. For a server behind a bearer token, export
 `MCPSCORE_TOKEN` before you start the agent: mcpscore reads it from the
 environment, so the token stays off the command line.
 
+## Compatibility
+
+The plugin follows semantic versioning. These change only in a major version:
+
+- the `/mcpscore:audit` name and the arguments it takes
+- the finding format: `Observed`, `Fix`, `Requirement`
+- the mcpscore report `schema_version` the skill reads (currently 1)
+
+The mcpscore CLI has its own version, and the skill always runs the latest
+release. New rules in the CLI can change a server's score without a plugin
+update.
+
 ## Privacy
 
 The plugin sends nothing to mcpscore.dev. The CLI talks to the server you
