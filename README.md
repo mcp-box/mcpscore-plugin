@@ -61,6 +61,19 @@ writes a credential into a file. For a server behind a bearer token, export
 `MCPSCORE_TOKEN` before you start the agent: mcpscore reads it from the
 environment, so the token stays off the command line.
 
+## Compatibility
+
+The plugin follows semantic versioning. These change only in a major version:
+
+- the `/mcpscore:audit` name and the arguments it takes
+- the finding format: `Observed`, `Fix`, `Requirement`
+- the mcpscore report `schema_version` the skill reads (currently 1)
+
+The mcpscore CLI has its own version. With `uvx`, the skill runs the latest
+release, so new rules can change a server's score without a plugin update.
+Without `uvx`, it falls back to pipx or an installed `mcpscore`, which can be an
+older release.
+
 ## Privacy
 
 The plugin sends nothing to mcpscore.dev. The CLI talks to the server you

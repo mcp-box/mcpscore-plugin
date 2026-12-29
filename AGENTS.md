@@ -12,7 +12,9 @@ published mcpscore CLI, plus a manifest for each agent. Public repository.
   `repository` and `homepage` must match across all three (`make check`).
 - `.claude-plugin/`, `.agents/plugins/`, `.cursor-plugin/` at the root: the
   marketplace each agent installs from.
-- `plugins/mcpscore/evals/`: `claude plugin eval` cases.
+- `evals/`: `claude plugin eval` cases. They stay out of `plugins/mcpscore/`
+  because the Claude directory refuses scripts and grader files there;
+  `make eval` assembles both in `.eval-build/`.
 - `scripts/check_plugin.py`: cross-file checks the agents' validators don't make.
 
 ## Rules

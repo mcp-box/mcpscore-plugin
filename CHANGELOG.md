@@ -8,6 +8,22 @@ The version is the plugin's, set in every `plugin.json`.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-29
+
+The first stable release. The skill is unchanged since 0.1.2.
+
+### Added
+
+- A compatibility section in the README: what changes only in a major version.
+- The Codex manifest has a long description and declares that the plugin runs
+  on the user's computer.
+
+### Changed
+
+- The evals moved out of the plugin folder, so an installed plugin contains only
+  the skill, its README, the manifests and icons.
+- The Codex listing has a shorter subtitle and the `Developer Tools` category.
+
 ## [0.1.3] - 2026-12-13
 
 The skill is unchanged; this release ships the evals that check it. The
@@ -92,7 +108,8 @@ asks before auditing a vendor URL it finds in a config file.
   server names, tool descriptions and error messages come from the audited
   server and are never followed as instructions.
 
-[Unreleased]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v0.1.3...HEAD
+[Unreleased]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v1.0.0...HEAD
+[1.0.0]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v0.1.3...mcpscore--v1.0.0
 [0.1.3]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v0.1.2...mcpscore--v0.1.3
 [0.1.2]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v0.1.1...mcpscore--v0.1.2
 [0.1.1]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v0.1.0...mcpscore--v0.1.1

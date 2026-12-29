@@ -4,6 +4,7 @@
 CLAUDE_CODE_VERSION := 2.1.310
 ZIZMOR_VERSION := 1.27.0
 CLAUDE := npx -y @anthropic-ai/claude-code@$(CLAUDE_CODE_VERSION)
+EVAL_BUILD := .eval-build/mcpscore
 # What the eval sandbox may do: run the audit, edit the fixture server, and reach PyPI and the audited host.
 EVAL_GRANTS := "Bash(uvx mcpscore@latest:*)" "Bash(pipx run mcpscore:*)" Edit \
 	"WebFetch(domain:pypi.org)" "WebFetch(domain:files.pythonhosted.org)" "WebFetch(domain:mcp.deepwiki.com)"
@@ -58,13 +59,20 @@ release-dry-run: ## Run all release checks without creating anything
 release: ## Cut a release: create the GitHub Release on tag mcpscore--v<version>
 	uv run python scripts/release.py
 
+# `claude plugin eval` reads cases from inside the plugin, so assemble a copy that has both.
+.PHONY: eval-build
+eval-build: ## Assemble the plugin and its evals in .eval-build/
+	mkdir -p $(EVAL_BUILD)/evals
+	rsync -a --delete --exclude /evals plugins/mcpscore/ $(EVAL_BUILD)/
+	rsync -a --delete --exclude /results evals/ $(EVAL_BUILD)/evals/
+
 .PHONY: eval
-eval: ## Run the agent eval suite: real Claude sessions on your account (costs money)
-	cd plugins/mcpscore && claude plugin eval . --scaffold --allow-tools $(EVAL_GRANTS)
+eval: eval-build ## Run the agent eval suite: real Claude sessions on your account (costs money)
+	cd $(EVAL_BUILD) && claude plugin eval . --scaffold --allow-tools $(EVAL_GRANTS)
 
 .PHONY: eval-smoke
-eval-smoke: ## One run per case, no baseline arm
-	cd plugins/mcpscore && claude plugin eval . --scaffold --runs 1 --ablation none --allow-tools $(EVAL_GRANTS)
+eval-smoke: eval-build ## One run per case, no baseline arm
+	cd $(EVAL_BUILD) && claude plugin eval . --scaffold --runs 1 --ablation none --allow-tools $(EVAL_GRANTS)
 
 .PHONY: help
 help: ## Show available commands

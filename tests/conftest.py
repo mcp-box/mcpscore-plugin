@@ -9,7 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
-COPIED = (".claude-plugin", ".agents", ".cursor-plugin", "plugins", "CHANGELOG.md")
+COPIED = (".claude-plugin", ".agents", ".cursor-plugin", "plugins", "evals", "CHANGELOG.md")
 
 
 @pytest.fixture
