@@ -8,6 +8,16 @@ The version is the plugin's, set in every `plugin.json`.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-29
+
+Listing details only; the skill is unchanged.
+
+### Added
+
+- The Claude manifest sets the display name, icon, and the documentation,
+  support, privacy and terms links that Claude's plugin directory shows.
+- The Codex manifest has a support link.
+
 ## [1.0.0] - 2026-12-29
 
 The first stable release. The skill is unchanged since 0.1.2.
@@ -108,7 +118,8 @@ asks before auditing a vendor URL it finds in a config file.
   server names, tool descriptions and error messages come from the audited
   server and are never followed as instructions.
 
-[Unreleased]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v1.0.0...HEAD
+[Unreleased]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v1.0.1...HEAD
+[1.0.1]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v1.0.0...mcpscore--v1.0.1
 [1.0.0]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v0.1.3...mcpscore--v1.0.0
 [0.1.3]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v0.1.2...mcpscore--v0.1.3
 [0.1.2]: https://github.com/mcp-box/mcpscore-plugin/compare/mcpscore--v0.1.1...mcpscore--v0.1.2
