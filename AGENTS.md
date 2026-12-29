@@ -34,7 +34,14 @@ published mcpscore CLI, plus a manifest for each agent. Public repository.
   contract test (`make test-live`) and the evals (`make eval`) are not in
   `make all`: one needs the network, the other runs paid Claude sessions.
 - **Evals are a release gate, not a PR gate.** Run `make eval` before tagging a
-  version and record the result in the PR.
+  version and record the result in the PR. A full run costs about $8. Skip it
+  when `plugins/mcpscore/skills/` and `evals/` are unchanged since the last
+  release, and say so in the PR.
+- **Check the marketplaces before merging a release PR.** Validate the release
+  branch in the [Claude directory portal](https://claude.ai/directory/manage) and
+  read its Listing page: the portal checks more than `claude plugin validate`
+  does. For a marketplace we aren't listed in yet, confirm it accepts this kind
+  of plugin before preparing a package.
 - **The local-server evals run a real audit**, so their graders require a score.
   The sandbox keeps the audited server's process off the network and off any
   Python outside the workspace, so each scaffold installs a Python and the
@@ -49,7 +56,7 @@ published mcpscore CLI, plus a manifest for each agent. Public repository.
   should get needs a new version. Bump `version` in all three `plugin.json`
   files together and move `[Unreleased]` to a `## [X.Y.Z] - <date>` section
   with its compare link at the bottom.
-- **Releasing** (Alex's): run `make eval` in the release PR, merge, then on a
+- **Releasing** (Alex's): run `make eval` in the release PR (see above), merge, then on a
   clean, synced `main`: `make release-dry-run`, then `make release`.
   `scripts/release.py` checks the plugin files, the CHANGELOG section and its
   link, that the tag is unused and that CI is green on HEAD, then creates the

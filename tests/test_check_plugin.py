@@ -49,6 +49,24 @@ def test_icon_must_be_a_square_png(repo: Path) -> None:
     assert "plugins/mcpscore/.claude-plugin/icon.png is not a PNG" in check_repo(repo)
 
 
+@pytest.mark.parametrize("key", ["displayName", "icon"])
+def test_claude_listing_needs_a_name_and_icon(repo: Path, key: str) -> None:
+    edit_json(repo / PLUGIN / ".claude-plugin/plugin.json", **{key: ""})
+    assert f".claude-plugin/plugin.json has no {key!r}" in check_repo(repo)
+
+
+@pytest.mark.parametrize("key", ["documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"])
+@pytest.mark.parametrize("value", ["", "http://mcpscore.dev"])
+def test_claude_listing_links_must_be_https(repo: Path, key: str, value: str) -> None:
+    edit_json(repo / PLUGIN / ".claude-plugin/plugin.json", **{key: value})
+    assert f".claude-plugin/plugin.json {key!r} must be an https:// URL" in check_repo(repo)
+
+
+def test_claude_listing_icon_must_exist(repo: Path) -> None:
+    edit_json(repo / PLUGIN / ".claude-plugin/plugin.json", icon="./missing.png")
+    assert "missing icon plugins/mcpscore/missing.png" in check_repo(repo)
+
+
 def test_png_size_reads_the_header() -> None:
     assert png_size(ROOT / PLUGIN / ".claude-plugin/icon.png") == (512, 512)
 

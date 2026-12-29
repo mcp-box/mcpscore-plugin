@@ -27,6 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_NAME = "mcpscore"
 AGENT_MANIFEST_DIRS = (".claude-plugin", ".codex-plugin", ".cursor-plugin")
 SHARED_MANIFEST_KEYS = ("name", "version", "description", "license", "repository", "homepage")
+# Claude's plugin directory guesses a missing link from the README, sometimes wrongly.
+CLAUDE_LISTING_URLS = ("documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl")
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SKILL_DESCRIPTION_MAX = 1024
@@ -123,6 +125,20 @@ def check_manifests(root: Path) -> list[str]:
         errors.append(f"plugin version {reference.get('version')!r} is not MAJOR.MINOR.PATCH")
 
     errors.extend(check_icons(root, manifests))
+    errors.extend(check_claude_listing(manifests.get(".claude-plugin")))
+    return errors
+
+
+def check_claude_listing(manifest: dict[str, Any] | None) -> list[str]:
+    """The fields Claude's plugin directory shows on the listing page."""
+    if manifest is None:
+        return []
+    errors = [f".claude-plugin/plugin.json has no {key!r}" for key in ("displayName", "icon") if not manifest.get(key)]
+    errors.extend(
+        f".claude-plugin/plugin.json {key!r} must be an https:// URL"
+        for key in CLAUDE_LISTING_URLS
+        if not str(manifest.get(key, "")).startswith("https://")
+    )
     return errors
 
 
@@ -134,6 +150,9 @@ def check_icons(root: Path, manifests: dict[str, dict[str, Any]]) -> list[str]:
     icons.update(plugin_dir(root) / str(ref) for ref in (codex.get("logo"), codex.get("composerIcon")) if ref)
     if cursor.get("logo"):
         icons.add(plugin_dir(root) / str(cursor["logo"]))
+    claude = manifests.get(".claude-plugin", {})
+    if claude.get("icon"):
+        icons.add(plugin_dir(root) / str(claude["icon"]))
     for icon in sorted(icons):
         rel = icon.relative_to(root)
         if not icon.is_file():

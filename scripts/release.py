@@ -20,7 +20,8 @@ Checks performed before anything is created:
   4. the tag does not already exist on the remote
   5. CI is green for HEAD (checks, validator, and the live report contract)
 
-The agent evals are not checked here: run `make eval` in the release PR.
+The agent evals are not checked here: run `make eval` in the release PR,
+unless `skills/` and `evals/` are unchanged since the last release.
 
 Requires: git, gh (authenticated).
 """
