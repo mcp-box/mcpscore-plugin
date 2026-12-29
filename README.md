@@ -69,9 +69,10 @@ The plugin follows semantic versioning. These change only in a major version:
 - the finding format: `Observed`, `Fix`, `Requirement`
 - the mcpscore report `schema_version` the skill reads (currently 1)
 
-The mcpscore CLI has its own version, and the skill always runs the latest
-release. New rules in the CLI can change a server's score without a plugin
-update.
+The mcpscore CLI has its own version. With `uvx`, the skill runs the latest
+release, so new rules can change a server's score without a plugin update.
+Without `uvx`, it falls back to pipx or an installed `mcpscore`, which can be an
+older release.
 
 ## Privacy
 
