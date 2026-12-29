@@ -67,7 +67,7 @@ eval-build: ## Assemble the plugin and its evals in .eval-build/
 	rsync -a --delete --exclude /results evals/ $(EVAL_BUILD)/evals/
 
 .PHONY: eval
-eval: eval-build ## Run the agent eval suite: real Claude sessions on your account (about $$8)
+eval: eval-build ## Run the agent eval suite: real Claude sessions on your account (about 8 USD)
 	cd $(EVAL_BUILD) && claude plugin eval . --trust-plugin --scaffold --allow-tools $(EVAL_GRANTS)
 
 .PHONY: eval-smoke
