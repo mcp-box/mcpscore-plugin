@@ -17,6 +17,7 @@ import struct
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -129,6 +130,16 @@ def check_manifests(root: Path) -> list[str]:
     return errors
 
 
+def is_https_url(value: object) -> bool:
+    if not isinstance(value, str) or any(char.isspace() for char in value):
+        return False
+    try:
+        parts = urlsplit(value)
+    except ValueError:
+        return False
+    return parts.scheme == "https" and bool(parts.hostname)
+
+
 def check_claude_listing(manifest: dict[str, Any] | None) -> list[str]:
     """The fields Claude's plugin directory shows on the listing page."""
     if manifest is None:
@@ -137,7 +148,7 @@ def check_claude_listing(manifest: dict[str, Any] | None) -> list[str]:
     errors.extend(
         f".claude-plugin/plugin.json {key!r} must be an https:// URL"
         for key in CLAUDE_LISTING_URLS
-        if not str(manifest.get(key, "")).startswith("https://")
+        if not is_https_url(manifest.get(key))
     )
     return errors
 
