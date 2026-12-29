@@ -158,4 +158,4 @@ ehthumbs.db
 Thumbs.db
 
 # Local output of `make eval`
-plugins/mcpscore/evals/results/
+.eval-build/

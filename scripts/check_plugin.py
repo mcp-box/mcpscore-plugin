@@ -63,6 +63,7 @@ MARKETPLACE_FILES = (
 )
 # Present only on failed rules, so a clean server's report has none; checked per failed rule instead.
 FAILED_RULE_FIELDS = {"results[].suggested_fix", "readiness.results[].suggested_fix"}
+PLUGIN_FILE_SUFFIXES = {".json", ".md", ".png"}
 SEVERITIES = {"CRITICAL", "HIGH", "MEDIUM", "LOW"}
 
 
@@ -211,9 +212,18 @@ def check_skills(root: Path) -> list[str]:
     return errors
 
 
+def check_plugin_files(root: Path) -> list[str]:
+    """The Claude directory takes only text and images from a community plugin: no scripts, no evals."""
+    return [
+        f"{path.relative_to(root)} can't ship in the plugin: only {', '.join(sorted(PLUGIN_FILE_SUFFIXES))} files can"
+        for path in sorted(plugin_dir(root).rglob("*"))
+        if path.is_file() and path.name != ".DS_Store" and path.suffix not in PLUGIN_FILE_SUFFIXES
+    ]
+
+
 def check_evals(root: Path) -> list[str]:
     errors: list[str] = []
-    evals_root = plugin_dir(root) / "evals"
+    evals_root = root / "evals"
     folders = sorted(path for path in evals_root.iterdir() if path.is_dir()) if evals_root.is_dir() else []
     cases = [path for path in folders if path.name != EVAL_RESULTS_DIR]
     if not cases:
@@ -398,6 +408,7 @@ def check_repo(root: Path = ROOT) -> list[str]:
         *check_manifests(root),
         *check_marketplaces(root),
         *check_skills(root),
+        *check_plugin_files(root),
         *check_evals(root),
         *check_changelog(root),
         *check_skill_names_report_fields(root),

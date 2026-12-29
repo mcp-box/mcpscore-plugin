@@ -20,6 +20,8 @@ The first stable release. The skill is unchanged since 0.1.2.
 
 ### Changed
 
+- The evals moved out of the plugin folder, so an installed plugin contains only
+  the skill, its README, the manifests and icons.
 - The Codex listing has a shorter subtitle and the `Developer Tools` category.
 
 ## [0.1.3] - 2026-12-13
